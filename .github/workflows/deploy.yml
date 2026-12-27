@@ -73,6 +73,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://xjqdwehwdkscticckjwo.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_SN4K06oq7xljgC3-UOPgRA_ZWzwS7Lw
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
         run: |
           npx vite build --base=/play/
           cp dist/index.html dist/404.html
