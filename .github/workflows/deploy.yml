@@ -56,6 +56,13 @@ jobs:
                       p.write_text(new, encoding="utf-8")
                       changed += 1
           print(f"rebrand: {changed} files updated")
+          consent = pathlib.Path("src/components/auth/ConsentGate.tsx")
+          if consent.exists():
+              t = consent.read_text(encoding="utf-8")
+              t2 = t.replace(")}\n          under 18,", ")}{' '}\n          under 18,")
+              if t2 != t:
+                  consent.write_text(t2, encoding="utf-8")
+                  print("consent: spacing fixed")
           PY
 
       - uses: actions/setup-node@v4
