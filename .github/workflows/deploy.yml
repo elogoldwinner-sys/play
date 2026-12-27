@@ -18,11 +18,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the app source at a pinned commit
+      - name: Check out the app source
         uses: actions/checkout@v4
         with:
-          repository: mahmoudbadawi-lingobite/play
-          ref: 9525269d11af6da3e00bc7bd2228473d0c10c267
+          repository: elogoldwinner-sys/lingoplay-app
+          ref: main
           path: src-app
           persist-credentials: false
 
