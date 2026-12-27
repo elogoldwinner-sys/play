@@ -1,94 +1,94 @@
 name: Build and deploy LingoPlay
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+ workflow_dispatch:
+ push:
+ branches: [main]
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+ contents: read
+ pages: write
+ id-token: write
 
 concurrency:
-  group: lingoplay-pages
-  cancel-in-progress: false
+ group: lingoplay-pages
+ cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out the app source at a pinned commit
-        uses: actions/checkout@v4
-        with:
-          repository: mahmoudbadawi-lingobite/play
-          ref: 9525269d11af6da3e00bc7bd2228473d0c10c267
-          path: src-app
-          persist-credentials: false
+ build:
+ runs-on: ubuntu-latest
+ steps:
+ - name: Check out the app source at a pinned commit
+ uses: actions/checkout@v4
+ with:
+ repository: mahmoudbadawi-lingobite/play
+ ref: 9525269d11af6da3e00bc7bd2228473d0c10c267
+ path: src-app
+ persist-credentials: false
 
-      - name: Rename the brand to LingoPlay
-        working-directory: src-app
-        run: |
-          python3 - <<'PY'
-          import pathlib
-          OLD = "LingoBite Play"
-          NEW = "LingoPlay"
-          OLD_AR = "\u0644\u064a\u0646\u062c\u0648\u0628\u0627\u064a\u062a \u0628\u0644\u0627\u064a"
-          NEW_AR = "\u0644\u064a\u0646\u062c\u0648 \u0628\u0644\u0627\u064a"
-          OLD_PHRASE = "Play LingoBite games"
-          NEW_PHRASE = "Play LingoPlay games"
-          OLD_SHORT = '"short_name": "LingoBite"'
-          NEW_SHORT = '"short_name": "LingoPlay"'
-          targets = [pathlib.Path("src"), pathlib.Path("index.html"), pathlib.Path("public/manifest.json")]
-          changed = 0
-          for target in targets:
-              files = [p for p in target.rglob("*") if p.is_file()] if target.is_dir() else [target]
-              for p in files:
-                  if p.suffix not in {".ts", ".tsx", ".json", ".html", ".css", ".js"}:
-                      continue
-                  try:
-                      text = p.read_text(encoding="utf-8")
-                  except UnicodeDecodeError:
-                      continue
-                  new = (text.replace(OLD, NEW).replace(OLD_PHRASE, NEW_PHRASE)
-                             .replace(OLD_AR, NEW_AR).replace(OLD_SHORT, NEW_SHORT))
-                  if new != text:
-                      p.write_text(new, encoding="utf-8")
-                      changed += 1
-          print(f"rebrand: {changed} files updated")
-          PY
+ - name: Rename the brand to LingoPlay
+ working-directory: src-app
+ run: |
+ python3 - <<'PY'
+ import pathlib
+ OLD = "LingoBite Play"
+ NEW = "LingoPlay"
+ OLD_AR = "\u0644\u064a\u0646\u062c\u0648\u0628\u0627\u064a\u062a \u0628\u0644\u0627\u064a"
+ NEW_AR = "\u0644\u064a\u0646\u062c\u0648 \u0628\u0644\u0627\u064a"
+ OLD_PHRASE = "Play LingoBite games"
+ NEW_PHRASE = "Play LingoPlay games"
+ OLD_SHORT = '"short_name": "LingoBite"'
+ NEW_SHORT = '"short_name": "LingoPlay"'
+ targets = [pathlib.Path("src"), pathlib.Path("index.html"), pathlib.Path("public/manifest.json")]
+ changed = 0
+ for target in targets:
+ files = [p for p in target.rglob("*") if p.is_file()] if target.is_dir() else [target]
+ for p in files:
+ if p.suffix not in {".ts", ".tsx", ".json", ".html", ".css", ".js"}:
+ continue
+ try:
+ text = p.read_text(encoding="utf-8")
+ except UnicodeDecodeError:
+ continue
+ new = (text.replace(OLD, NEW).replace(OLD_PHRASE, NEW_PHRASE)
+ .replace(OLD_AR, NEW_AR).replace(OLD_SHORT, NEW_SHORT))
+ if new != text:
+ p.write_text(new, encoding="utf-8")
+ changed += 1
+ print(f"rebrand: {changed} files updated")
+ PY
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: src-app/package-lock.json
+ - uses: actions/setup-node@v4
+ with:
+ node-version: 20
+ cache: npm
+ cache-dependency-path: src-app/package-lock.json
 
-      - name: Install dependencies
-        working-directory: src-app
-        run: npm ci
+ - name: Install dependencies
+ working-directory: src-app
+ run: npm ci
 
-      - name: Build for the project path
-        working-directory: src-app
-        env:
-          VITE_SUPABASE_URL: https://xjqdwehwdkscticckjwo.supabase.co
-          VITE_SUPABASE_ANON_KEY: sb_publishable_SN4K06oq7xljgC3-UOPgRA_ZWzwS7Lw
-          VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
-          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
-        run: |
-          npx vite build --base=/play/
-          cp dist/index.html dist/404.html
+ - name: Build for the project path
+ working-directory: src-app
+ env:
+ VITE_SUPABASE_URL: https://byasdlnqwueedoigdmja.supabase.co
+ VITE_SUPABASE_ANON_KEY: sb_publishable_jojtv0B_EVZTMj8TN_lKiw_YkeO8-aQ
+ VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
+ VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
+ run: |
+ npx vite build --base=/play/
+ cp dist/index.html dist/404.html
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: src-app/dist
+ - uses: actions/upload-pages-artifact@v3
+ with:
+ path: src-app/dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+ deploy:
+ needs: build
+ runs-on: ubuntu-latest
+ environment:
+ name: github-pages
+ url: ${{ steps.deployment.outputs.page_url }}
+ steps:
+ - id: deployment
+ uses: actions/deploy-pages@v4
